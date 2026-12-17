@@ -1,8 +1,13 @@
-import { useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Pressable, StatusBar, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, BackHandler, Pressable, StatusBar, View } from 'react-native';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { createDrawerNavigator } from '@react-navigation/drawer';
+import {
+  createDrawerNavigator,
+  DrawerContentScrollView,
+  DrawerItemList,
+  DrawerItem,
+} from '@react-navigation/drawer';
 import { useFonts, PirataOne_400Regular } from '@expo-google-fonts/pirata-one';
 import { MetalMania_400Regular } from '@expo-google-fonts/metal-mania';
 import BerandaScreen from './screens/BerandaScreen';
@@ -12,6 +17,8 @@ import TentangScreen from './screens/TentangScreen';
 import KontakScreen from './screens/KontakScreen';
 import DonasiScreen from './screens/DonasiScreen';
 import KreditScreen from './screens/KreditScreen';
+import HubScreen from './screens/HubScreen';
+import ArtikelScreen from './screens/ArtikelScreen';
 import Gerbang from './components/Gerbang';
 import { BG, HIJAU } from './config';
 
@@ -78,9 +85,36 @@ function TabsUtama() {
   );
 }
 
+// Isi menu samping: daftar menu biasa + tombol untuk kembali ke hub
+function IsiDrawer(props) {
+  const { onGanti, ...sisa } = props;
+  return (
+    <DrawerContentScrollView {...sisa}>
+      <DrawerItemList {...sisa} />
+      <DrawerItem
+        label="GANTI RUANG"
+        onPress={onGanti}
+        labelStyle={{ fontWeight: 'bold', fontSize: 15, letterSpacing: 1, color: HIJAU }}
+        style={{ borderRadius: 0, borderWidth: 2, borderColor: HIJAU, marginVertical: 5 }}
+      />
+    </DrawerContentScrollView>
+  );
+}
+
 export default function App() {
   const [fontsLoaded] = useFonts({ PirataOne_400Regular, MetalMania_400Regular });
   const [gerbang, setGerbang] = useState(true);
+  const [ruang, setRuang] = useState('hub'); // 'hub' | 'museum' | 'artikel'
+
+  // Tombol kembali Android di ruang Artikel: balik ke hub
+  useEffect(() => {
+    if (ruang !== 'artikel') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setRuang('hub');
+      return true;
+    });
+    return () => sub.remove();
+  }, [ruang]);
 
   if (!fontsLoaded) {
     return (
@@ -92,30 +126,39 @@ export default function App() {
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
-      <NavigationContainer theme={tema}>
-        <StatusBar barStyle="light-content" backgroundColor={BG} />
-        <Drawer.Navigator
-          screenOptions={{
-            drawerType: 'slide',
-            overlayColor: 'rgba(0,0,0,0.6)',
-            headerStyle: { backgroundColor: BG },
-            headerTintColor: HIJAU,
-            headerTitleStyle: { fontFamily: 'MetalMania_400Regular', fontSize: 24 },
-            drawerStyle: { backgroundColor: BG, width: '75%', borderRightWidth: 2, borderRightColor: HIJAU },
-            drawerActiveTintColor: '#000',
-            drawerInactiveTintColor: HIJAU,
-            drawerActiveBackgroundColor: HIJAU,
-            drawerItemStyle: { borderRadius: 0, borderWidth: 2, borderColor: HIJAU, marginVertical: 5 },
-            drawerLabelStyle: { fontWeight: 'bold', fontSize: 15, letterSpacing: 1 },
-          }}
-        >
-          <Drawer.Screen name="Utama" component={TabsUtama} options={{ title: 'GLOSANTARA', drawerLabel: 'MUSEUM' }} />
-          <Drawer.Screen name="Tentang" component={TentangScreen} options={{ title: 'TENTANG' }} />
-          <Drawer.Screen name="Kontak" component={KontakScreen} options={{ title: 'KONTAK' }} />
-          <Drawer.Screen name="Donasi" component={DonasiScreen} options={{ title: 'DONASI' }} />
-          <Drawer.Screen name="Kredit" component={KreditScreen} options={{ title: 'KREDIT' }} />
-        </Drawer.Navigator>
-      </NavigationContainer>
+      <StatusBar barStyle="light-content" backgroundColor={BG} />
+
+      {ruang === 'hub' && <HubScreen onPilih={setRuang} />}
+
+      {ruang === 'artikel' && <ArtikelScreen onKembali={() => setRuang('hub')} />}
+
+      {ruang === 'museum' && (
+        <NavigationContainer theme={tema}>
+          <Drawer.Navigator
+            drawerContent={(props) => <IsiDrawer {...props} onGanti={() => setRuang('hub')} />}
+            screenOptions={{
+              drawerType: 'slide',
+              overlayColor: 'rgba(0,0,0,0.6)',
+              headerStyle: { backgroundColor: BG },
+              headerTintColor: HIJAU,
+              headerTitleStyle: { fontFamily: 'MetalMania_400Regular', fontSize: 24 },
+              drawerStyle: { backgroundColor: BG, width: '75%', borderRightWidth: 2, borderRightColor: HIJAU },
+              drawerActiveTintColor: '#000',
+              drawerInactiveTintColor: HIJAU,
+              drawerActiveBackgroundColor: HIJAU,
+              drawerItemStyle: { borderRadius: 0, borderWidth: 2, borderColor: HIJAU, marginVertical: 5 },
+              drawerLabelStyle: { fontWeight: 'bold', fontSize: 15, letterSpacing: 1 },
+            }}
+          >
+            <Drawer.Screen name="Utama" component={TabsUtama} options={{ title: 'GLOSANTARA', drawerLabel: 'MUSEUM' }} />
+            <Drawer.Screen name="Tentang" component={TentangScreen} options={{ title: 'TENTANG' }} />
+            <Drawer.Screen name="Kontak" component={KontakScreen} options={{ title: 'KONTAK' }} />
+            <Drawer.Screen name="Donasi" component={DonasiScreen} options={{ title: 'DONASI' }} />
+            <Drawer.Screen name="Kredit" component={KreditScreen} options={{ title: 'KREDIT' }} />
+          </Drawer.Navigator>
+        </NavigationContainer>
+      )}
+
       {gerbang && <Gerbang onSelesai={() => setGerbang(false)} />}
     </View>
   );

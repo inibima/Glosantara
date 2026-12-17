@@ -25,6 +25,11 @@
           "resizeMode": "contain"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "bacdcbe2-c157-4a14-8489-ce2d9ec4cbc4"
+      }
+    }
   }
 }
