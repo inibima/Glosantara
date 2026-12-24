@@ -229,7 +229,40 @@ function JudulBagian({ children }) {
   );
 }
 
-export default function ArtikelDetail({ artikel, onKembali }) {
+// Daftar artikel lain di akhir artikel
+function BacaJuga({ daftar, onBuka }) {
+  if (!daftar || daftar.length === 0 || !onBuka) return null;
+  return (
+    <View>
+      <JudulBagian>Baca juga</JudulBagian>
+      {daftar.map((a) => (
+        <Pressable
+          key={a.id}
+          onPress={() => onBuka(a)}
+          style={({ pressed }) => ({
+            borderWidth: 2,
+            borderColor: HIJAU,
+            padding: 14,
+            marginBottom: 10,
+            backgroundColor: pressed ? 'rgba(0,240,80,0.16)' : 'rgba(0,240,80,0.06)',
+          })}
+        >
+          <Text style={{ color: HIJAU, fontWeight: 'bold', letterSpacing: 2, fontSize: 11 }}>
+            {(a.kategoriNama || '').toUpperCase()}
+          </Text>
+          <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', lineHeight: 22, marginTop: 4 }}>
+            {a.judul}
+          </Text>
+          <Text style={{ color: '#9FBFAA', fontSize: 13, marginTop: 6, lineHeight: 19 }} numberOfLines={2}>
+            {a.ringkasan}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export default function ArtikelDetail({ artikel, onKembali, bacaJuga, onBukaArtikel }) {
   const scrollRef = useRef(null);
   const posisi = useRef({});
   const tujuan = useRef(null);
@@ -473,7 +506,7 @@ export default function ArtikelDetail({ artikel, onKembali }) {
           ) : null}
         </View>
 
-        {/* ===== SLIDE BERIKUTNYA: analisis, sumber, riwayat revisi ===== */}
+        {/* ===== SLIDE BERIKUTNYA: analisis, sumber, riwayat revisi, baca juga ===== */}
         {tampilSlide2 ? (
           <View style={{ padding: 16 }}>
             {terpisah ? (
@@ -527,6 +560,8 @@ export default function ArtikelDetail({ artikel, onKembali }) {
                 ))}
               </View>
             ) : null}
+
+            <BacaJuga daftar={bacaJuga} onBuka={onBukaArtikel} />
           </View>
         ) : null}
       </ScrollView>

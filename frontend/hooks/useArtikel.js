@@ -4,7 +4,7 @@ import BAWAAN from '../data/kategori.json';
 
 const ALAMAT =
   `${SUPABASE_URL}/rest/v1/kategori` +
-  '?select=id,slug,nama,urutan,artikel(id,slug,judul,ringkasan,terbit_pada,diperbarui_pada,versi,' +
+  '?select=id,slug,nama,urutan,artikel(id,slug,judul,ringkasan,terbit_pada,diperbarui_pada,versi,unggulan,' +
   'infobox:artikel_infobox(*),bagian:artikel_bagian(*),gambar:artikel_gambar(*),' +
   'sumber:artikel_sumber(*),revisi:artikel_revisi(*))';
 

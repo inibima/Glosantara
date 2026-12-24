@@ -20,6 +20,7 @@ import KreditScreen from './screens/KreditScreen';
 import HubScreen from './screens/HubScreen';
 import ArtikelScreen from './screens/ArtikelScreen';
 import Gerbang from './components/Gerbang';
+import NotifUpdate from './components/NotifUpdate';
 import { BG, HIJAU } from './config';
 
 const Tab = createBottomTabNavigator();
@@ -160,6 +161,8 @@ export default function App() {
       )}
 
       {gerbang && <Gerbang onSelesai={() => setGerbang(false)} />}
+
+      {!gerbang && <NotifUpdate />}
     </View>
   );
 }
