@@ -4,7 +4,7 @@ import BAWAAN from '../data/kategori.json';
 
 const ALAMAT =
   `${SUPABASE_URL}/rest/v1/kategori` +
-  '?select=id,slug,nama,urutan,artikel(id,slug,judul,ringkasan,terbit_pada,diperbarui_pada,versi,unggulan,' +
+  '?select=id,slug,nama,urutan,induk_id,artikel(id,slug,judul,ringkasan,terbit_pada,diperbarui_pada,versi,unggulan,' +
   'infobox:artikel_infobox(*),bagian:artikel_bagian(*),gambar:artikel_gambar(*),' +
   'sumber:artikel_sumber(*),revisi:artikel_revisi(*))';
 
@@ -33,6 +33,7 @@ function ambilTerbaru() {
 
 // Tampil langsung dengan data bawaan, lalu diperbarui dari Supabase.
 // Kalau pembaruan gagal, data bawaan tetap dipakai tanpa pesan error.
+// Daftar yang dikembalikan datar: kategori dan sub-kategori (induk_id terisi) bercampur.
 export default function useArtikel() {
   const [data, setData] = useState(terbaru || urut(BAWAAN));
 

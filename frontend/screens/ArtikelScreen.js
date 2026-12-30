@@ -118,21 +118,53 @@ function ComingSoon() {
 export default function ArtikelScreen({ onKembali }) {
   const { data } = useArtikel();
   const [terbuka, setTerbuka] = useState(null);
-  const [pilih, setPilih] = useState('semua');
+  const [pilih, setPilih] = useState('semua'); // id kategori utama, atau 'semua'
+  const [pilihSub, setPilihSub] = useState('semua'); // id sub-kategori, atau 'semua'
   const atas = (StatusBar.currentHeight || 24) + 8;
+
+  // Kategori utama = yang tidak punya induk (atau induknya tidak ditemukan)
+  const utama = useMemo(() => {
+    const ids = new Set((data || []).map((k) => k.id));
+    return (data || []).filter((k) => !k.induk_id || !ids.has(k.induk_id));
+  }, [data]);
 
   // Semua artikel dijadikan satu daftar, terbaru di atas
   const semua = useMemo(() => {
     const daftar = [];
+    const peta = new Map((data || []).map((k) => [k.id, k]));
     (data || []).forEach((k) => {
-      (k.artikel || []).forEach((a) => daftar.push({ ...a, kategoriNama: k.nama, kategoriId: k.id }));
+      const induk = k.induk_id ? peta.get(k.induk_id) : null;
+      (k.artikel || []).forEach((a) =>
+        daftar.push({
+          ...a,
+          kategoriNama: induk ? `${induk.nama} · ${k.nama}` : k.nama,
+          kategoriId: k.id,
+          utamaId: induk ? induk.id : k.id,
+        })
+      );
     });
     daftar.sort((a, b) => (b.terbit_pada || '').localeCompare(a.terbit_pada || ''));
     return daftar;
   }, [data]);
 
-  const terlihat = pilih === 'semua' ? semua : semua.filter((a) => a.kategoriId === pilih);
-  const unggulan = terlihat.find((a) => a.unggulan === true) || null;
+  // Sub-kategori dari kategori terpilih yang sudah berisi artikel
+  const subTampil = useMemo(() => {
+    if (pilih === 'semua') return [];
+    return (data || []).filter((s) => s.induk_id === pilih && (s.artikel || []).length > 0);
+  }, [data, pilih]);
+
+  const pilihKategori = (id) => {
+    setPilih(id);
+    setPilihSub('semua');
+  };
+
+  let terlihat = semua;
+  if (pilih !== 'semua') {
+    terlihat = semua.filter((a) => a.utamaId === pilih);
+    if (pilihSub !== 'semua') terlihat = terlihat.filter((a) => a.kategoriId === pilihSub);
+  }
+  // Unggulan otomatis: artikel terbaru di tampilan yang sedang dipilih (daftar sudah terurut terbaru dulu)
+  const unggulan = terlihat.length > 0 ? terlihat[0] : null;
   const lainnya = terlihat.filter((a) => !unggulan || a.id !== unggulan.id);
 
   // Tombol kembali Android: dari halaman baca balik ke daftar (dari daftar, ditangani App.js ke hub)
@@ -178,15 +210,27 @@ export default function ArtikelScreen({ onKembali }) {
         <Text style={{ fontFamily: 'MetalMania_400Regular', fontSize: 26, color: HIJAU }}>ARTIKEL</Text>
       </View>
 
-      {/* Chip kategori */}
-      <View style={{ paddingVertical: 12 }}>
+      {/* Chip kategori utama */}
+      <View style={{ paddingTop: 12, paddingBottom: subTampil.length > 0 ? 8 : 12 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16 }}>
-          <Chip label="Semua" aktif={pilih === 'semua'} onPress={() => setPilih('semua')} />
-          {(data || []).map((k) => (
-            <Chip key={k.id} label={k.nama} aktif={pilih === k.id} onPress={() => setPilih(k.id)} />
+          <Chip label="Semua" aktif={pilih === 'semua'} onPress={() => pilihKategori('semua')} />
+          {utama.map((k) => (
+            <Chip key={k.id} label={k.nama} aktif={pilih === k.id} onPress={() => pilihKategori(k.id)} />
           ))}
         </ScrollView>
       </View>
+
+      {/* Chip sub-kategori (hanya muncul kalau ada yang berisi artikel) */}
+      {subTampil.length > 0 ? (
+        <View style={{ paddingBottom: 12 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16 }}>
+            <Chip label="Semua" aktif={pilihSub === 'semua'} onPress={() => setPilihSub('semua')} />
+            {subTampil.map((s) => (
+              <Chip key={s.id} label={s.nama} aktif={pilihSub === s.id} onPress={() => setPilihSub(s.id)} />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 40 }}>
         {terlihat.length === 0 ? (

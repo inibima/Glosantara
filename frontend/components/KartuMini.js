@@ -6,6 +6,7 @@ import { KERTAS, TINTA } from '../config';
 import { teksCap } from '../utils';
 
 const CAP_TURUN = 4; // seberapa jauh cap keluar dari tepi bawah foto (0 = di dalam foto)
+const TINGGI_NAMA = 40; // tinggi tetap area nama (muat dua baris), supaya semua kartu sama tinggi
 
 export default function KartuMini({ item, lebar, onPress }) {
   const tekan = useRef(new Animated.Value(0)).current;
@@ -30,9 +31,14 @@ export default function KartuMini({ item, lebar, onPress }) {
           <Foto uri={item.foto_url} teksKosong="FOTO" ukuranTeks={10} />
           <Cap teks={teksCap(item)} ukuran={11} miring="-15deg" turun={CAP_TURUN} />
         </View>
-        <Text numberOfLines={2} style={{ fontFamily: 'PirataOne_400Regular', fontSize: 17, lineHeight: 19, color: TINTA, textAlign: 'center', marginTop: 18, marginBottom: 2 }}>
-          {item.nama_lengkap.toUpperCase()}
-        </Text>
+        <View style={{ height: TINGGI_NAMA, justifyContent: 'center', marginTop: 18, marginBottom: 2 }}>
+          <Text
+            numberOfLines={2}
+            style={{ fontFamily: 'PirataOne_400Regular', fontSize: 17, lineHeight: 19, color: TINTA, textAlign: 'center' }}
+          >
+            {item.nama_lengkap.toUpperCase()}
+          </Text>
+        </View>
       </Pressable>
     </Animated.View>
   );
