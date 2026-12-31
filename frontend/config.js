@@ -1,4 +1,3 @@
-export const API_URL = 'http://192.168.2.110:3000/api/pejabat';
 export const SUPABASE_URL = 'https://xwzdxffthnqmheqnkvnv.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_4X-kczxgnAYfHVTHahodlw_VVW8JuRS';
 

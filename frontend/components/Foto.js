@@ -1,20 +1,14 @@
 import { useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import fotoLokal from '../assets/foto';
-import { API_URL, TINTA } from '../config';
-
-const API_BASE = API_URL.replace(/\/api\/pejabat$/, '');
+import { TINTA } from '../config';
 
 // Menentukan sumber gambar:
 // 1) nama berkas di assets/foto (misalnya 'setya-novanto'): dibaca dari dalam aplikasi, bisa offline
-// 2) tautan Wikimedia: lewat backend
-// 3) tautan lain: langsung
+// 2) tautan internet (misalnya dari Supabase Storage): langsung
 function cariSumber(nilai) {
   if (!nilai) return null;
   if (fotoLokal[nilai]) return fotoLokal[nilai];
-  if (nilai.startsWith('https://commons.wikimedia.org/') || nilai.startsWith('https://upload.wikimedia.org/')) {
-    return { uri: `${API_BASE}/api/foto?url=${encodeURIComponent(nilai)}` };
-  }
   if (nilai.startsWith('http')) return { uri: nilai };
   return null;
 }
